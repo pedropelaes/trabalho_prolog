@@ -54,3 +54,17 @@ aprovadas_extra_unicas([],_,_,[]).
 aprovadas_extra_unicas([item(CM,_,_,NT,FQ)|R],OB,VS,[CM|E]):-NT>=5.0,FQ>=0.75,\+tem(CM,OB),\+tem(CM,VS),!,aprovadas_extra_unicas(R,OB,[CM|VS],E).
 aprovadas_extra_unicas([_|R],OB,VS,E):-aprovadas_extra_unicas(R,OB,VS,E).
 extra(RA,CC,QUAIS):-curriculo(CC,OB),historico(RA,H),aprovadas_extra_unicas(H,OB,[],CE),codigos_para_nomes(CE,QUAIS).
+
+% Regra auxiliar para contar quantas matérias de uma lista o aluno foi aprovado
+conta_aprovadas([], _, 0).
+conta_aprovadas([CM|R], H, QTD) :- aprovado_em(CM, H), !, conta_aprovadas(R, H, QTDR), QTD is QTDR + 1.
+conta_aprovadas([_|R], H, QTD) :- conta_aprovadas(R, H, QTD).
+
+% Predicado principal do item 4 (CC, RA, QUANTO)
+jafoi(CC,RA,QUANTO) :-
+    curriculo(CC, Materias),
+    historico(RA, H),
+    qtselementos(Materias, TotalObrigatorias),
+    conta_aprovadas(Materias, H, TotalAprovadas),
+    TotalObrigatorias > 0, % Evita divisão por zero
+    QUANTO is (TotalAprovadas / TotalObrigatorias) * 100.
